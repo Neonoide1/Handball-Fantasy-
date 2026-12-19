@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rems-Murr Fantasy</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e31;--panel2:#1a2940;--line:#293952;--txt:#f4f7fb;--muted:#9aabc2;--blue:#65a8ff;--green:#57d6a0;--red:#ff7d86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101d31);color:var(--txt);font:15px system-ui,Arial}
+header{padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;font-size:21px;letter-spacing:.2px}.brand span{color:var(--blue)}.wrap{max-width:1050px;margin:auto;padding:22px 18px 60px}
+h1{font-size:clamp(25px,5vw,38px);margin:8px 0}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:650}.tab.active,button.primary{background:var(--blue);color:#071426;border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
+.kpi{font-size:27px;font-weight:850;margin-top:5px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 8px;color:var(--muted)}
+input,select{width:100%;padding:12px;border-radius:11px;background:#0c1728;border:1px solid var(--line);color:var(--txt);margin:6px 0 12px}
+label{font-size:13px;color:var(--muted)}.player{padding:12px 0;border-bottom:1px solid var(--line)}.player:last-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:#192b43;border-left:3px solid var(--blue);padding:12px;border-radius:8px;color:#c9d9ed;font-size:13px;line-height:1.5}
+.hidden{display:none}.green{color:var(--green)}.red{color:var(--red)}
+footer{margin-top:24px;color:var(--muted);font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><div class="brand">🤾 REMS-MURR <span>FANTASY</span></div><div id="userBadge" class="pill">Nicht angemeldet</div></header>
+<main class="wrap">
+<section id="setup" class="card">
+ <div class="pill">DEIN FANTASY-HANDBALLMANAGER</div><h1>Dein Team. Deine Liga.</h1>
+ <p class="muted">Wähle einen Nickname und starte deinen Fantasy-Manager.</p>
+ <label for="nickname">Dein Nickname</label><input id="nickname" maxlength="20" placeholder="z. B. HandballKing7">
+ <button class="primary" onclick="saveNick()">Los geht's</button>
+</section>
+<div id="app" class="hidden">
+ <div class="row"><div><div class="small">WILLKOMMEN</div><h1 id="welcome">Hallo!</h1></div><button onclick="logout()">Abmelden</button></div>
+ <div class="grid">
+  <div class="card"><div class="muted">Teamwert</div><div class="kpi" id="teamValue">0 €</div></div>
+  <div class="card"><div class="muted">Kontostand</div><div class="kpi" id="cash">2.000.000 €</div></div>
+  <div class="card"><div class="muted">Gesamtpunkte</div><div class="kpi" id="points">0</div></div>
+ </div>
+ <nav class="tabs">
+  <button class="tab active" data-tab="home" onclick="showTab('home')">Übersicht</button>
+  <button class="tab" data-tab="leagues" onclick="showTab('leagues')">Ligen</button>
+  <button class="tab" data-tab="squad" onclick="showTab('squad')">Mein Team</button>
+  <button class="tab" data-tab="market" onclick="showTab('market')">Transfermarkt</button>
+  <button class="tab" data-tab="rules" onclick="showTab('rules')">Punktesystem</button>
+ </nav>
+ <section id="home" class="tabpane">
+  <div class="card"><h2>Dein Spieltag</h2><p class="muted">Hier erscheinen deine Punkte nach der Auswertung eines Spieltags.</p><div class="notice">Die Spieltagswerte sind noch leer. Es werden keine echten Spielstatistiken automatisch aus nuLiga übernommen.</div></div>
+  <div class="card"><h2>Deine Liga</h2><div id="currentLeague" class="muted">Du bist noch keiner Liga beigetreten.</div></div>
+ </section>
+ <section id="leagues" class="tabpane hidden">
+  <div class="grid">
+   <div class="card"><h2>Neue Liga gründen</h2><label>Lig name</label><input id="leagueName" placeholder="z. B. Freunde-Cup"><button class="primary" onclick="createLeague()">Liga gründen</button></div>
+   <div class="card"><h2>Bestehender Liga beitreten</h2><label>Einladungscode</label><input id="joinCode" placeholder="z. B. ABC123"><button onclick="joinLeague()">Beitreten</button></div>
+  </div>
+  <div class="card"><h2>Deine Liga</h2><div id="leagueDetails" class="muted">Noch keine Liga ausgewählt.</div></div>
+ </section>
+ <section id="squad" class="tabpane hidden"><div class="card"><h2>Mein Kader</h2><div id="squadList"></div></div></section>
+ <section id="market" class="tabpane hidden"><div class="card"><h2>Transfermarkt</h2><p class="muted">Spieler kaufen (jeder Spieler kann nur einem Manager gehören).</p><div id="marketList"></div></div></section>
+ <section id="rules" class="tabpane hidden"><div class="card"><h2>Punktesystem</h2><div class="player row"><span>Normales Tor</span><b>+7</b></div><div class="player row"><span>7-Meter-Tor</span><b>+8</b></div><div class="player row"><span>Verworfener Wurf</span><b>-7</b></div><div class="player row"><span>Verworfener 7-Meter</span><b>-8</b></div><div class="player row"><span>Torwart: 0–9 Gegentore</span><b>+60</b></div><div class="player row"><span>Torwart: 10–19 Gegentore</span><b>+40</b></div><div class="player row"><span>Torwart: 20–29 Gegentore</span><b>+20</b></div><div class="player row"><span>Torwart: 30–39 Gegentore</span><b>+10</b></div><div class="player row"><span>Torwart: 40–50 Gegentore</span><b>0</b></div><div class="player row"><span>Torwart: über 50 Gegentore</span><b>-1 je Gegentor über 50</b></div><p class="notice">Jeder Fantasy-Punkt verändert den Marktwert um 500 €. Torwartwertung wird anhand der Gegentore der Mannschaft berechnet. Paraden/Fehlwürfe werden nur gewertet, wenn belastbare Daten vorliegen.</p></div></section>
+</div>
+<footer>Prototyp: Daten werden nur in diesem Browser gespeichert. Für echte gemeinsame Ligen, geräteübergreifende Konten, sichere Einladungslinks und zentrale Spieltagsupdates braucht es einen Online-Server mit Datenbank und Admin-Zugang. Die gezeigten 17 Namen gehören laut Angabe zu Team Stuttgart; weitere Kader müssen noch ergänzt und geprüft werden.</footer>
+</main>
+<script>
+const KEY='rmfantasy_v1';
+const initialPlayers=[
+'Axel Monsier-Thoumas','Ben Blocher','Benjamin Albrecht','Carl Beuß','Enno Eich','Frido Lindner','Jakob Rehm','Janosch Jager','Julius Colak','Keno Fink','Maxim Bitz','Neo Manz','Noe Ottenbacher','Paul Ebermann','Peter Fischer','Tom Groh','Yasha Kühner'
+].map((name,i)=>({id:i+1,name,club:'Team Stuttgart',price:[150000,125000,110000,100000,95000,90000,85000,80000,75000,70000,65000,60000,55000,50000,45000,40000,35000][i],owner:null,points:0}));
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{players:initialPlayers,users:{},leagues:{},activeUser:null,activeLeague:null};
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function money(n){return Math.round(n).toLocaleString('de-DE')+' €'}
+function user(){return db.users[db.activeUser]}
+function saveNick(){let n=document.getElementById('nickname').value.trim();if(!n)return alert('Bitte gib einen Nickname ein.');let id=n.toLowerCase();if(!db.users[id])db.users[id]={nickname:n,squad:[],cash:2000000,points:0};db.activeUser=id;save();render()}
+function logout(){db.activeUser=null;save();render()}
+function render(){
+ let logged=!!db.activeUser;document.getElementById('setup').classList.toggle('hidden',logged);document.getElementById('app').classList.toggle('hidden',!logged);
+ document.getElementById('userBadge').textContent=logged?user().nickname:'Nicht angemeldet';if(!logged)return;
+ let u=user();document.getElementById('welcome').textContent='Hallo, '+u.nickname+'!';
+ let owned=u.squad.reduce((s,id)=>s+(db.players.find(p=>p.id===id)?.price||0),0);
+ document.getElementById('teamValue').textContent=money(owned);document.getElementById('cash').textContent=money(u.cash);document.getElementById('points').textContent=u.points;
+ let l=db.activeLeague&&db.leagues[db.activeLeague];document.getElementById('currentLeague').textContent=l?l.name+' · Code '+l.code:'Du bist noch keiner Liga beigetreten.';
+ document.getElementById('leagueDetails').innerHTML=l?'<b>'+esc(l.name)+'</b><p>Einladungscode: <b>'+l.code+'</b></p><p>Mitglieder: '+l.members.map(x=>esc(db.users[x]?.nickname||x)).join(', ')+'</p>':'Noch keine Liga ausgewählt.';
+ document.getElementById('squadList').innerHTML=u.squad.length?u.squad.map(id=>playerRow(db.players.find(p=>p.id===id),false)).join(''):'Noch keine Spieler im Kader. Sobald weitere Vereins-Kader erfasst sind, werden die acht Startspieler zufällig zugeteilt.';
+ document.getElementById('marketList').innerHTML=db.players.map(p=>playerRow(p,true)).join('');
+}
+function playerRow(p,buy){if(!p)return '';let own=p.owner?db.users[p.owner]?.nickname||'vergeben':'frei';return '<div class="player row"><div><b>'+esc(p.name)+'</b><div class="small">'+esc(p.club)+' · '+own+'</div></div><div style="text-align:right"><b>'+money(p.price)+'</b><div>'+(buy?'<button '+(p.owner?'disabled':'')+' onclick="buy('+p.id+')">Kaufen</button>':'<span class="pill">+'+p.points+' Punkte</span>')+'</div></div></div>'}
+function buy(id){let p=db.players.find(x=>x.id===id),u=user();if(!p||p.owner)return;if(u.squad.length>=8)return alert('Dein Kader hat bereits 8 Spieler.');if(u.cash<p.price)return alert('Dafür reicht dein Guthaben nicht.');p.owner=db.activeUser;u.cash-=p.price;u.squad.push(id);save();render()}
+function createLeague(){let name=document.getElementById('leagueName').value.trim();if(!name)return alert('Bitte gib einen Liganamen ein.');let code=Math.random().toString(36).slice(2,8).toUpperCase();db.leagues[code]={name,code,members:[db.activeUser]};db.activeLeague=code;save();render()}
+function joinLeague(){let code=document.getElementById('joinCode').value.trim().toUpperCase(),l=db.leagues[code];if(!l)return alert('Diese Liga wurde in diesem Browser nicht gefunden.');if(!l.members.includes(db.activeUser))l.members.push(db.activeUser);db.activeLeague=code;save();render()}
+function showTab(id){document.querySelectorAll('.tabpane').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body></html>
